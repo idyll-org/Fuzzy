@@ -4,7 +4,7 @@ Fuzzy matching for [Idyll](https://github.com/idyll-org/Idyll): finding the
 texts a few typed letters mean, the likeliest first, and where in each the
 letters fell. It is what a picker ranks its list with.
 
-```
+```idris
 use Fuzzy (rank, found, score, places)
 use Std.Collections.Vector as V
 
