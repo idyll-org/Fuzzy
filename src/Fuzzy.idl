@@ -134,21 +134,18 @@ charAt cs i = arrayGetOr ' ' cs i
 -- told apart by, before anything is scored.
 @terminating
 within : Array Char -> Array Char -> Int -> Int -> Bool
-within q t i j =
-  if i >= arrayLen q
-    then True
-    else if j >= arrayLen t
-      then False
-      else if same (charAt q i) (charAt t j)
-        then within q t (i + 1) (j + 1)
-        else within q t i (j + 1)
+within q t i j
+  | i >= arrayLen q = True
+  | j >= arrayLen t = False
+  | same (charAt q i) (charAt t j) = within q t (i + 1) (j + 1)
+  | otherwise = within q t i (j + 1)
 
 -- What matching at character `j` of `t` adds for where it is.
 bonus : Array Char -> Int -> Int
-bonus t j =
-  if j == 0
-    then atWordStart + atTextStart
-    else let
+bonus t j
+  | j == 0 = atWordStart + atTextStart
+  | otherwise =
+    let
       before = charAt t (j - 1)
       here = charAt t j
     in if not (C.isAlphaNum before) and C.code before < 128
@@ -193,10 +190,10 @@ fillRows
   -> Vector (Vector Int)
   -> Vector (Vector Int)
   -> (Vector (Vector Int), Vector (Vector Int))
-fillRows q t m n i best from =
-  if i >= m
-    then (best, from)
-    else let
+fillRows q t m n i best from
+  | i >= m = (best, from)
+  | otherwise =
+    let
       prev = V.getOr V.empty best (i - 1)
     in case fillRow q t n prev i 0 never (0 - 1) V.empty V.empty of
       (row, rowFrom) -> fillRows q t m n (i + 1) (V.pushBack best row) (V.pushBack from rowFrom)
@@ -219,10 +216,10 @@ fillRow
   -> Vector Int
   -> Vector Int
   -> (Vector Int, Vector Int)
-fillRow q t n prev i j gapped gappedAt row rowFrom =
-  if j >= n
-    then (row, rowFrom)
-    else let
+fillRow q t n prev i j gapped gappedAt row rowFrom
+  | j >= n = (row, rowFrom)
+  | otherwise =
+    let
       prior = if i > 0 and j > 0 then V.getOr never prev (j - 1) else never
       cell = cellAt q t i j prior gapped gappedAt
       -- For the next column: every way so far is one more character apart,
@@ -238,36 +235,35 @@ fillRow q t n prev i j gapped gappedAt row rowFrom =
 -- The cell at row `i`, column `j`: its best score, and where the letter
 -- before was.
 cellAt : Array Char -> Array Char -> Int -> Int -> Int -> Int -> Int -> (Int, Int)
-cellAt q t i j prior gapped gappedAt =
-  if not (same (charAt q i) (charAt t j))
-    then (never, 0 - 1)
-    else if i == 0
-      then (matched + bonus t j, 0 - 1)
-      else let
-        next = if prior > never then prior + adjacent else never
-        apart = if gapped > never then gapped else never
-      in if next <= never and apart <= never
-        then (never, 0 - 1)
-        else if next >= apart
-          then (next + matched + bonus t j, j - 1)
-          else (apart + matched + bonus t j, gappedAt)
+cellAt q t i j prior gapped gappedAt
+  | not (same (charAt q i) (charAt t j)) = (never, 0 - 1)
+  | i == 0 = (matched + bonus t j, 0 - 1)
+  | otherwise =
+    let
+      next = if prior > never then prior + adjacent else never
+      apart = if gapped > never then gapped else never
+    in if next <= never and apart <= never
+      then (never, 0 - 1)
+      else if next >= apart
+        then (next + matched + bonus t j, j - 1)
+        else (apart + matched + bonus t j, gappedAt)
 
 -- The column of the best score in a row.
 @terminating
 bestIn : Vector Int -> Int -> Int -> Int -> Int -> Int
-bestIn row n j at top =
-  if j >= n
-    then at
-    else let
+bestIn row n j at top
+  | j >= n = at
+  | otherwise =
+    let
       s = V.getOr never row j
     in if s > top then bestIn row n (j + 1) j s else bestIn row n (j + 1) at top
 
 @terminating
 wayBack : Vector (Vector Int) -> Int -> Int -> Vector Int -> Vector Int
-wayBack from i j out =
-  if i < 0 or j < 0
-    then out
-    else wayBack from (i - 1) (V.getOr (0 - 1) (V.getOr V.empty from i) j) (V.pushFront out j)
+wayBack from i j out
+  | i < 0 or j < 0 = out
+  | otherwise =
+    wayBack from (i - 1) (V.getOr (0 - 1) (V.getOr V.empty from i) j) (V.pushFront out j)
 
 -- An item `query` was found in: the item, how, its text's length in
 -- characters, and where it came in the list.
@@ -290,10 +286,10 @@ hit query text items i =
 
 -- Best first: the higher score, then the shorter text, then the earlier.
 order : {a : Type} -> (a, Found, Int, Int) -> (a, Found, Int, Int) -> Ordering
-order (_, f, la, ia) (_, g, lb, ib) =
-  if score f != score g
-    then compare (score g) (score f)
-    else if la != lb then compare la lb else compare ia ib
+order (_, f, la, ia) (_, g, lb, ib)
+  | score f != score g = compare (score g) (score f)
+  | la != lb = compare la lb
+  | otherwise = compare ia ib
 
 dropRest : {a : Type} -> (a, Found, Int, Int) -> (a, Found)
 dropRest (x, f, _, _) = (x, f)
