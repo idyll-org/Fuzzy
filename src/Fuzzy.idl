@@ -115,12 +115,10 @@ mergeFrom xs ys i j out =
     (Nothing, Nothing) -> out
     (Just x, Nothing) -> mergeFrom xs ys (i + 1) j (V.pushBack out x)
     (Nothing, Just y) -> mergeFrom xs ys i (j + 1) (V.pushBack out y)
-    (Just x, Just y) ->
-      if x < y
-        then mergeFrom xs ys (i + 1) j (V.pushBack out x)
-        else if y < x
-          then mergeFrom xs ys i (j + 1) (V.pushBack out y)
-          else mergeFrom xs ys (i + 1) (j + 1) (V.pushBack out x)
+    (Just x, Just y)
+      | x < y -> mergeFrom xs ys (i + 1) j (V.pushBack out x)
+      | y < x -> mergeFrom xs ys i (j + 1) (V.pushBack out y)
+      | otherwise -> mergeFrom xs ys (i + 1) (j + 1) (V.pushBack out x)
 
 -- Whether query letter `q` is text letter `t`: a small letter is either case.
 same : Char -> Char -> Bool
