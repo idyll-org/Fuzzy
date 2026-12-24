@@ -88,9 +88,8 @@ never = 0 - 1000000
 @pub
 found : String -> String -> Maybe Found
 found query text =
-  let
-    words = L.filter (\w -> not (S.isEmpty w)) (S.split " " query)
-    cs = stringToChars text
+  let words = L.filter (\w -> not (S.isEmpty w)) (S.split " " query)
+      cs = stringToChars text
   in L.foldl (\acc w -> addWord cs acc w) (Just (Found 0 V.empty)) words
 
 -- One more word of a query, found in the text's characters `cs`, added to
@@ -143,9 +142,8 @@ bonus : Array Char -> Int -> Int
 bonus t j
   | j == 0 = atWordStart + atTextStart
   | otherwise =
-    let
-      before = charAt t (j - 1)
-      here = charAt t j
+    let before = charAt t (j - 1)
+        here = charAt t j
     in if not (C.isAlphaNum before) and C.code before < 128
       then atWordStart
       else if C.isLower before and C.isUpper here then atCamel else 0
@@ -166,9 +164,8 @@ foundWord q t
   | otherwise =
     case fillRows q t m n 0 V.empty V.empty of
       (best, from) ->
-        let
-          lastRow = V.getOr V.empty best (m - 1)
-          last = bestIn lastRow n 0 (0 - 1) never
+        let lastRow = V.getOr V.empty best (m - 1)
+            last = bestIn lastRow n 0 (0 - 1) never
         in if last < 0
           then Nothing
           else Just (Found (V.getOr never lastRow last) (wayBack from (m - 1) last V.empty))
@@ -190,8 +187,7 @@ fillRows
 fillRows q t m n i best from
   | i >= m = (best, from)
   | otherwise =
-    let
-      prev = V.getOr V.empty best (i - 1)
+    let prev = V.getOr V.empty best (i - 1)
     in case fillRow q t n prev i 0 never (0 - 1) V.empty V.empty of
       (row, rowFrom) -> fillRows q t m n (i + 1) (V.pushBack best row) (V.pushBack from rowFrom)
 
@@ -216,15 +212,14 @@ fillRow
 fillRow q t n prev i j gapped gappedAt row rowFrom
   | j >= n = (row, rowFrom)
   | otherwise =
-    let
-      prior = if i > 0 and j > 0 then V.getOr never prev (j - 1) else never
-      cell = cellAt q t i j prior gapped gappedAt
-      -- For the next column: every way so far is one more character apart,
-      -- and the one just before this column opens a gap.
-      older = if gapped > never then gapped - gapGoesOn else never
-      opened = if prior > never then prior - gapOpens else never
-      nextRow = V.pushBack row (Std.Tuple.fst cell)
-      nextFrom = V.pushBack rowFrom (Std.Tuple.snd cell)
+    let prior = if i > 0 and j > 0 then V.getOr never prev (j - 1) else never
+        cell = cellAt q t i j prior gapped gappedAt
+        -- For the next column: every way so far is one more character apart,
+        -- and the one just before this column opens a gap.
+        older = if gapped > never then gapped - gapGoesOn else never
+        opened = if prior > never then prior - gapOpens else never
+        nextRow = V.pushBack row (Std.Tuple.fst cell)
+        nextFrom = V.pushBack rowFrom (Std.Tuple.snd cell)
     in if opened > older
       then fillRow q t n prev i (j + 1) opened (j - 1) nextRow nextFrom
       else fillRow q t n prev i (j + 1) older gappedAt nextRow nextFrom
@@ -236,9 +231,8 @@ cellAt q t i j prior gapped gappedAt
   | not (same (charAt q i) (charAt t j)) = (never, 0 - 1)
   | i == 0 = (matched + bonus t j, 0 - 1)
   | otherwise =
-    let
-      next = if prior > never then prior + adjacent else never
-      apart = if gapped > never then gapped else never
+    let next = if prior > never then prior + adjacent else never
+        apart = if gapped > never then gapped else never
     in if next <= never and apart <= never
       then (never, 0 - 1)
       else if next >= apart
@@ -251,8 +245,7 @@ bestIn : Vector Int -> Int -> Int -> Int -> Int -> Int
 bestIn row n j at top
   | j >= n = at
   | otherwise =
-    let
-      s = V.getOr never row j
+    let s = V.getOr never row j
     in if s > top then bestIn row n (j + 1) j s else bestIn row n (j + 1) at top
 
 @terminating
@@ -268,8 +261,7 @@ hit : {a : Type} -> String -> (a -> String) -> Vector a -> Int -> Vector (a, Fou
 hit query text items i =
   case V.get items i of
     Just x ->
-      let
-        t = text x
+      let t = text x
       in case found query t of
         Just f -> V.singleton (x, f, S.charLength t, i)
         Nothing -> V.empty
@@ -290,6 +282,5 @@ dropRest (x, f, _, _) = (x, f)
 @pub
 rank : {a : Type} -> String -> (a -> String) -> Vector a -> Vector (a, Found)
 rank query text items =
-  let
-    hits = V.concatMap (\i -> hit query text items i) (V.range 0 (V.len items))
+  let hits = V.concatMap (\i -> hit query text items i) (V.range 0 (V.len items))
   in V.map dropRest (sortVectorBy order hits)
