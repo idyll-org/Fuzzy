@@ -264,13 +264,7 @@ wayBack from i j out
 
 -- An item `query` was found in: the item, how, its text's length in
 -- characters, and where it came in the list.
-hit
-   : {a : Type}
-  -> (query : String)
-  -> (text : a -> String)
-  -> (items : Vector a)
-  -> (i : Int)
-  -> Vector (a, Found, Int, Int)
+hit : {a : Type} -> String -> (a -> String) -> Vector a -> Int -> Vector (a, Found, Int, Int)
 hit query text items i =
   case V.get items i of
     Just x ->
