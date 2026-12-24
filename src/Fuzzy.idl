@@ -160,22 +160,21 @@ bonus t j
 -- letter cannot be; `from` where the letter before was, `-1` for the first
 -- letter (and where the letter cannot be).
 foundWord : Array Char -> Array Char -> Maybe Found
-foundWord q t =
-  let
+foundWord q t
+  | m == 0 = Just (Found 0 V.empty)
+  | not (within q t 0 0) = Nothing
+  | otherwise =
+    case fillRows q t m n 0 V.empty V.empty of
+      (best, from) ->
+        let
+          lastRow = V.getOr V.empty best (m - 1)
+          last = bestIn lastRow n 0 (0 - 1) never
+        in if last < 0
+          then Nothing
+          else Just (Found (V.getOr never lastRow last) (wayBack from (m - 1) last V.empty))
+  where
     m = arrayLen q
     n = arrayLen t
-  in if m == 0
-    then Just (Found 0 V.empty)
-    else if not (within q t 0 0)
-      then Nothing
-      else case fillRows q t m n 0 V.empty V.empty of
-        (best, from) ->
-          let
-            lastRow = V.getOr V.empty best (m - 1)
-            last = bestIn lastRow n 0 (0 - 1) never
-          in if last < 0
-            then Nothing
-            else Just (Found (V.getOr never lastRow last) (wayBack from (m - 1) last V.empty))
 
 -- The rows from `i` on, each made from the one before it.
 @terminating
