@@ -8,8 +8,8 @@ letters fell. It is what a picker ranks its list with.
 use Fuzzy (rank, found, score, places)
 use Std.Collections.Vector as V
 
-rank "vlen" (\d -> d) (V.fromList #["Vector.length", "valueOf", "String.length"])
--- [("Vector.length", Found …), ("String.length", …)]: best first
+rank "vlen" (\d -> d) (V.fromList #["Vector.flatten", "valueOf", "Vector.length"])
+-- [("Vector.length", Found …), ("Vector.flatten", Found …)]: best first
 
 found "gt" "getText"      -- Just (Found … [0, 3]): the g, and the T of Text
 found "ba" "abc"          -- Nothing: the letters are not there in order
