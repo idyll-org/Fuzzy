@@ -2,7 +2,7 @@
 --
 --   use Fuzzy (rank, found, score, places)
 --
---   rank "vlen" (\d -> d) (V.fromList #["Vector.length", "valueOf", "String.length"])
+--   rank "vlen" (\d -> d) (V.fromList #["Vector.flatten", "valueOf", "Vector.length"])
 --   -- [("Vector.length", …), …] -- best first; "valueOf" has no `n`, and is not there
 --
 -- A query matches a text when its letters are in the text, in order, with
