@@ -39,6 +39,7 @@ use Std.Bool (not)
 use Std.Sort (sortVectorBy)
 use Std.Num.Int (compare)
 use Std.Ordering (Ordering)
+use Std.Tuple (fst, snd)
 
 -- A query found in a text: how well, and which characters of the text its
 -- letters are, in order.
@@ -218,8 +219,8 @@ fillRow q t n prev i j gapped gappedAt row rowFrom
         -- and the one just before this column opens a gap.
         older = if gapped > never then gapped - gapGoesOn else never
         opened = if prior > never then prior - gapOpens else never
-        nextRow = V.pushBack row (Std.Tuple.fst cell)
-        nextFrom = V.pushBack rowFrom (Std.Tuple.snd cell)
+        nextRow = V.pushBack row (fst cell)
+        nextFrom = V.pushBack rowFrom (snd cell)
     in if opened > older
       then fillRow q t n prev i (j + 1) opened (j - 1) nextRow nextFrom
       else fillRow q t n prev i (j + 1) older gappedAt nextRow nextFrom
